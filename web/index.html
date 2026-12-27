@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Monitoring Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #f1f5f9;
+    margin: 0;
+    padding: 30px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #334155;
+}
+
+.card h2 {
+    font-size: 16px;
+    color: #94a3b8;
+}
+
+.card span {
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.up {
+    color: #22c55e;
+}
+
+.down {
+    color: #ef4444;
+}
+
+.blue {
+    color: #38bdf8;
+}
+
+.panel {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+}
+
+th {
+    color: #94a3b8;
+}
+
+.bar {
+    background: #334155;
+    height: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 100px;
+}
+
+.progress {
+    height: 100%;
+    background: #22c55e;
+}
+
+.links {
+    margin-top: 25px;
+}
+
+a {
+    color: #38bdf8;
+    margin-right: 20px;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    margin-top: 40px;
+}
+
+#update {
+    color: #94a3b8;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>NETWORK MONITORING DASHBOARD</h1>
+    <p>Supervision des infrastructures réseau</p>
+    <p>Docker Compose | Nginx | Bash | Python</p>
+</header>
+
+<section class="cards">
+
+    <div class="card">
+        <h2>Hôtes supervisés</h2>
+        <span class="blue" id="total">--</span>
+    </div>
+
+    <div class="card">
+        <h2>Hôtes UP</h2>
+        <span class="up" id="up">--</span>
+    </div>
+
+    <div class="card">
+        <h2>Hôtes DOWN</h2>
+        <span class="down" id="down">--</span>
+    </div>
+
+    <div class="card">
+        <h2>Disponibilité globale</h2>
+        <span class="blue" id="availability">--</span>
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>État des équipements réseau</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Adresse IP</th>
+                <th>État actuel</th>
+                <th>Tests</th>
+                <th>Disponibilité</th>
+                <th>Performance</th>
+            </tr>
+        </thead>
+
+        <tbody id="results"></tbody>
+    </table>
+
+    <p id="update">Chargement des données...</p>
+
+    <div class="links">
+        <a href="/reports/availability_report.txt">
+            Rapport de disponibilité
+        </a>
+
+        <a href="/logs/monitoring.csv">
+            Historique CSV
+        </a>
+    </div>
+
+</section>
+
+<footer>
+    Carel Tatchum Simo |
+    Projet DevOps 3 |
+    Université Paris-Saclay
+</footer>
+
+<script>
+
+async function loadMonitoring() {
+
+    try {
+
+        const response = await fetch(
+            "/logs/monitoring.csv",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Données indisponibles");
+        }
+
+        const text = await response.text();
+
+        const lines = text.trim().split(/\r?\n/).slice(1);
+
+        const hosts = new Map();
+
+        let totalChecks = 0;
+        let successfulChecks = 0;
+
+        lines.forEach(line => {
+
+            const [timestamp, host, status] = line.split(",");
+
+            if (!host || !["UP", "DOWN"].includes(status)) {
+                return;
+            }
+
+            if (!hosts.has(host)) {
+                hosts.set(host, {
+                    total: 0,
+                    up: 0,
+                    status: ""
+                });
+            }
+
+            const data = hosts.get(host);
+
+            data.total++;
+            data.status = status;
+            totalChecks++;
+
+            if (status === "UP") {
+                data.up++;
+                successfulChecks++;
+            }
+        });
+
+        let upHosts = 0;
+        let downHosts = 0;
+
+        const table = document.getElementById("results");
+        table.replaceChildren();
+
+        hosts.forEach((data, host) => {
+
+            const availability = (
+                data.up / data.total * 100
+            ).toFixed(2);
+
+            if (data.status === "UP") {
+                upHosts++;
+            } else {
+                downHosts++;
+            }
+
+            const row = table.insertRow();
+
+            row.insertCell().textContent = host;
+
+            const statusCell = row.insertCell();
+            statusCell.textContent = data.status;
+            statusCell.className = data.status.toLowerCase();
+
+            row.insertCell().textContent = data.total;
+            row.insertCell().textContent = availability + "%";
+
+            const bar = document.createElement("div");
+            bar.className = "bar";
+
+            const progress = document.createElement("div");
+            progress.className = "progress";
+            progress.style.width = availability + "%";
+
+            bar.appendChild(progress);
+            row.insertCell().appendChild(bar);
+        });
+
+        document.getElementById("total").textContent = hosts.size;
+        document.getElementById("up").textContent = upHosts;
+        document.getElementById("down").textContent = downHosts;
+
+        document.getElementById("availability").textContent =
+            totalChecks
+            ? (successfulChecks / totalChecks * 100).toFixed(2) + "%"
+            : "--";
+
+        document.getElementById("update").textContent =
+            "Dernière actualisation : " +
+            new Date().toLocaleString("fr-FR");
+
+    } catch (error) {
+
+        document.getElementById("update").textContent =
+            "Erreur : " + error.message;
+    }
+}
+
+loadMonitoring();
+
+setInterval(loadMonitoring, 10000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+# Docker Compose Network Monitoring
+
+## 1. Présentation du projet
+
+Ce projet consiste à concevoir et déployer une solution
+automatisée de supervision réseau reposant sur une
+architecture multicon­teneur avec Docker Compose.
+
+La solution permet de surveiller la disponibilité ICMP
+des équipements réseau, de générer des rapports et
+de visualiser les indicateurs de supervision depuis
+une interface web dynamique hébergée par Nginx.
+
+## 2. Objectifs
+
+- Orchestrer plusieurs services avec Docker Compose.
+- Automatiser les tests de connectivité réseau.
+- Calculer les indicateurs de disponibilité.
+- Déployer un serveur web Nginx.
+- Concevoir un tableau de bord dynamique.
+- Assurer la persistance des données.
+- Configurer le redémarrage automatique des services.
+
+## 3. Technologies utilisées
+
+| Technologie | Utilisation |
+|---|---|
+| Ubuntu | Environnement Linux |
+| VMware | Virtualisation |
+| Docker | Conteneurisation |
+| Docker Compose | Orchestration des services |
+| Nginx | Serveur web HTTP |
+| Bash | Automatisation de la supervision |
+| Python | Analyse des mesures réseau |
+| HTML | Structure du tableau de bord |
+| CSS | Mise en forme de l'interface |
+| JavaScript | Calcul et actualisation des KPI |
+| YAML | Configuration des services |
+| Git et GitHub | Gestion de versions |
+
+## 4. Architecture de la solution
+
+```text
+              Navigateur Web
+                     |
+              HTTP - Port 8080
+                     |
+              Conteneur Nginx
+                     |
+           Lecture des fichiers
+                     |
+         +-----------+-----------+
+         |                       |
+   monitoring.csv     availability_report.txt
+         |                       |
+         +-----------+-----------+
+                     |
+          Conteneur Monitoring
+                     |
+              Bash et Python
+                     |
+               Tests ICMP
+                     |
+             Hôtes supervisés
+```
+
+Les deux conteneurs sont orchestrés par Docker Compose
+et associés à un réseau Docker de type Bridge.
+
+Les données sont partagées à travers des Bind Mounts.
+
+## 5. Structure du projet
+
+```text
+docker-compose-network-monitoring/
+├── compose.yaml
+├── Dockerfile
+├── README.md
+├── .dockerignore
+├── .gitignore
+├── config/
+│   └── hosts.txt
+├── docs/
+├── logs/
+├── nginx/
+│   └── default.conf
+├── reports/
+├── scripts/
+│   ├── analyze.py
+│   ├── monitor.sh
+│   ├── run_loop.sh
+│   └── run_monitoring.sh
+└── web/
+    └── index.html
+```
+
+## 6. Fonctionnement de la supervision
+
+Le conteneur Monitoring réalise les opérations suivantes :
+
+1. Lire les adresses IP depuis le fichier hosts.txt.
+2. Effectuer des tests de connectivité ICMP.
+3. Déterminer l'état UP ou DOWN de chaque hôte.
+4. Enregistrer les résultats dans un fichier CSV.
+5. Calculer les taux de disponibilité avec Python.
+6. Générer un rapport de supervision.
+7. Attendre 300 secondes avant le prochain cycle.
+
+## 7. Tableau de bord
+
+Le tableau de bord permet de visualiser :
+
+- Le nombre d'hôtes supervisés.
+- Le nombre d'hôtes accessibles.
+- Le nombre d'hôtes inaccessibles.
+- Le taux de disponibilité global.
+- Le nombre de tests par hôte.
+- Le taux de disponibilité individuel.
+- Les barres de disponibilité.
+- L'historique des mesures réseau.
+
+Les données sont actualisées automatiquement toutes
+les 10 secondes.
+
+## 8. Hôtes supervisés
+
+| Adresse IP | Description |
+|---|---|
+| 127.0.0.1 | Boucle locale du conteneur |
+| 8.8.8.8 | Google DNS |
+| 1.1.1.1 | Cloudflare DNS |
+| 9.9.9.9 | Quad9 DNS |
+| 192.0.2.1 | Adresse de documentation utilisée pour simuler un échec |
+
+## 9. Indicateurs de performance
+
+La disponibilité ICMP est calculée selon la formule :
+
+Disponibilité (%) = (Tests réussis / Tests totaux) × 100
+
+## 10. Résultats expérimentaux
+
+Les trois premiers cycles documentés ont permis
+d'obtenir les résultats suivants :
+
+| Indicateur | Résultat |
+|---|---:|
+| Hôtes supervisés | 5 |
+| Cycles de supervision | 3 |
+| Nombre total de mesures | 15 |
+| Tests réussis | 12 |
+| Tests échoués | 3 |
+| Disponibilité ICMP globale | 80 % |
+
+| Adresse IP | État observé | Disponibilité |
+|---|---|---:|
+| 127.0.0.1 | UP | 100 % |
+| 8.8.8.8 | UP | 100 % |
+| 1.1.1.1 | UP | 100 % |
+| 9.9.9.9 | UP | 100 % |
+| 192.0.2.1 | DOWN | 0 % |
+
+L'échec sur l'adresse 192.0.2.1 permet de vérifier
+la détection des hôtes inaccessibles.
+
+## 11. Installation et déploiement
+
+### Prérequis
+
+- Linux
+- Git
+- Docker
+- Docker Compose V2
+
+### Cloner le dépôt
+
+```bash
+git clone https://github.com/tatchumsimocarel-design/Docker_Compose_Network_Monitoring.git
+cd Docker_Compose_Network_Monitoring
+```
+
+### Configurer les identifiants utilisateur
+
+```bash
+printf 'MONITOR_UID=%s\nMONITOR_GID=%s\n' "$(id -u)" "$(id -g)" > .env
+```
+
+### Construire et démarrer les services
+
+```bash
+sudo docker compose up -d --build
+```
+
+### Vérifier les conteneurs
+
+```bash
+sudo docker compose ps
+```
+
+### Accéder au tableau de bord
+
+Depuis le navigateur de la machine hébergeant Docker :
+
+http://localhost:8080
+
+### Consulter les logs
+
+```bash
+sudo docker compose logs -f monitoring
+```
+
+### Arrêter les services
+
+```bash
+sudo docker compose down
+```
+
+## 12. Persistance des données
+
+Les fichiers CSV et les rapports sont stockés
+dans les dossiers logs et reports de la machine hôte.
+
+Les Bind Mounts permettent de conserver les mesures
+après la suppression et la recréation des conteneurs.
+
+Le serveur Nginx accède aux données en lecture seule.
+
+## 13. Automatisation et sécurité
+
+- Exécution périodique de la supervision sans Cron.
+- Attente de cinq minutes entre deux cycles.
+- Politique de redémarrage unless-stopped.
+- Exécution du service Monitoring sans privilèges root.
+- Montage des fichiers Nginx en lecture seule.
+- Accès HTTP limité à la boucle locale.
+- Exclusion des fichiers générés du dépôt Git.
+
+## 14. Tests et validation
+
+Les tests réalisés ont permis de valider :
+
+- Le déploiement des deux conteneurs.
+- La création du réseau Docker Bridge.
+- La réponse HTTP 200 OK du serveur Nginx.
+- La détection des hôtes UP et DOWN.
+- La génération des rapports.
+- L'exécution répétée des cycles de supervision.
+- L'actualisation dynamique du tableau de bord.
+- La conservation des données après recréation
+  des conteneurs.
+
+## 15. Limites et perspectives
+
+La solution mesure uniquement la disponibilité ICMP.
+Elle ne permet pas de garantir la disponibilité
+complète des services applicatifs.
+
+Les mesures sont suspendues lorsque la machine
+virtuelle est arrêtée.
+
+Les améliorations envisagées sont :
+
+- Mesurer la latence et les pertes de paquets.
+- Intégrer Prometheus et Grafana.
+- Configurer des alertes automatiques.
+- Mettre en place un pipeline CI/CD.
+- Ajouter des tests automatisés.
+- Déployer la solution dans un environnement Cloud.
+- Mettre en place une rotation des fichiers de logs.
+
+## 16. Compétences développées
+
+- Administration Linux.
+- Orchestration de conteneurs.
+- Automatisation Bash et Python.
+- Supervision des réseaux IP.
+- Configuration d'un serveur Nginx.
+- Gestion du stockage persistant.
+- Développement d'un tableau de bord web.
+- Analyse des indicateurs de disponibilité.
+- Diagnostic et résolution des incidents.
+- Documentation technique.
+
+Domaines : Réseaux IP, Télécommunications,
+Infrastructure IT, DevOps et Cloud Computing.
+
+## 18. Aperçu du tableau de bord
+
+![Network Monitoring Dashboard](docs/dashboard.png)
+
