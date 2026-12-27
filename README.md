@@ -175,8 +175,8 @@ la détection des hôtes inaccessibles.
 ### Cloner le dépôt
 
 ```bash
-git clone https://github.com/tatchumsimocarel-design/Docker_Compose_Network_Monitoring.git
-cd Docker_Compose_Network_Monitoring
+git clone https://github.com/tatchumsimocarel-design/Docker_Compose.git
+cd Docker_Compose
 ```
 
 ### Configurer les identifiants utilisateur
