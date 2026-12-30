@@ -1,5 +1,4 @@
-# Docker Compose Network Monitoring
-
+# Docker Compose Network                                          ![CI/CD](https://github.com/tatchumsimocarel-design/Docker_Compose/actions/workflows/ci-cd.yml/badge.svg)
 ## 1. Présentation du projet
 
 Ce projet consiste à concevoir et déployer une solution
@@ -288,3 +287,74 @@ Infrastructure IT, DevOps et Cloud Computing.
 
 ![Network Monitoring Dashboard](docs/dashboard.png)
 
+## 19. Intégration et livraison continues (CI/CD)
+
+Le projet intègre un pipeline CI/CD automatisé avec
+GitHub Actions afin de garantir la validation et la
+distribution de l'image Docker.
+
+### Intégration continue (CI)
+
+- Validation automatique de la configuration Docker Compose.
+- Construction des images Docker.
+- Démarrage automatique des conteneurs.
+- Vérification de l'accessibilité du tableau de bord HTTP.
+- Vérification des données et rapports de supervision.
+- Détection automatique des erreurs.
+- Nettoyage des conteneurs après les tests.
+
+### Livraison continue (CD)
+
+- Versionnement sémantique avec les tags Git.
+- Authentification automatique auprès de GHCR.
+- Publication de l'image Docker après validation des tests.
+- Distribution publique de l'image de supervision.
+
+### Architecture CI/CD
+
+Git Push / Pull Request / Git Tag
+              |
+              v
+       GitHub Actions
+              |
+              v
+        Docker Build
+              |
+              v
+       Tests automatisés
+              |
+              v
+      Validation du pipeline
+              |
+              v
+ Publication GHCR (si tag de version)
+
+## 20. Télécharger l'image Docker
+
+L'image de supervision est disponible publiquement
+sur GitHub Container Registry.
+
+Version : v1.0.0
+
+    docker pull ghcr.io/tatchumsimocarel-design/docker_compose:v1.0.0
+
+### Exécuter l'image
+
+    docker run --rm ghcr.io/tatchumsimocarel-design/docker_compose:v1.0.0
+
+Cette image permet d'exécuter un cycle de supervision
+réseau indépendamment du tableau de bord Nginx.
+
+## 21. Compétences DevOps développées
+
+- Git et GitHub
+- Gestion des branches et Pull Requests
+- GitHub Actions
+- Intégration continue (CI)
+- Livraison continue (CD)
+- Automatisation des tests
+- Docker et Docker Compose
+- GitHub Container Registry (GHCR)
+- Versionnement sémantique
+- Analyse des journaux et résolution des incidents
+- Supervision réseau automatisée
