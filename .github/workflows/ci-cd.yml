@@ -3,6 +3,7 @@ name: Network Monitoring CI-CD
 on:
   push:
     branches: [main]
+    tags: ['v*']
 
   pull_request:
     branches: [main]
@@ -16,11 +17,15 @@ jobs:
 
   integration:
 
-    name: Integration continue
+    name: Integration continue et livraison
 
     runs-on: ubuntu-latest
 
     timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
 
@@ -29,6 +34,11 @@ jobs:
 
       - name: Verifier Docker Compose
         run: docker compose version
+
+      - name: Configurer les utilisateurs Docker
+        run: |
+          echo "MONITOR_UID=$(id -u)" > .env
+          echo "MONITOR_GID=$(id -g)" >> .env
 
       - name: Valider la configuration
         run: docker compose config --quiet
@@ -43,13 +53,45 @@ jobs:
         run: docker compose ps
 
       - name: Executer le Smoke Test
-        run: bash tests/smoke_test.sh
+        run: bash tests/smoke_test.sh http://localhost:8080
+
+      - name: Verifier les donnees de supervision
+        run: |
+          for i in $(seq 1 30); do
+            if grep -q ',127.0.0.1,UP$' logs/monitoring.csv 2>/dev/null \
+              && test -s reports/availability_report.txt; then
+              echo "Donnees de supervision disponibles"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "ECHEC : donnees de supervision indisponibles"
+          exit 1
+
+      - name: Authentification GHCR
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+      - name: Publier l'image Docker
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          VERSION="$GITHUB_REF_NAME"
+
+          IMAGE_ID=$(docker compose images -q monitoring)
+          test -n "$IMAGE_ID"
+
+          docker tag "$IMAGE_ID" "$IMAGE:$VERSION"
+          docker push "$IMAGE:$VERSION"
 
       - name: Afficher les journaux en cas erreur
         if: failure()
         run: docker compose logs --no-color
-      - name: Executer le Smoke Test
-        run: bash tests/smoke_test.sh http://localhost:8080
+
       - name: Nettoyer les conteneurs
         if: always()
         run: docker compose down
