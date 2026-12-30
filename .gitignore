@@ -5,3 +5,9 @@ __pycache__/
 *.pyc
 .vscode/
 .env
+
+# Python testing
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
