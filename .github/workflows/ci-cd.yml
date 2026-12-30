@@ -48,7 +48,8 @@ jobs:
       - name: Afficher les journaux en cas erreur
         if: failure()
         run: docker compose logs --no-color
-
+      - name: Executer le Smoke Test
+        run: bash tests/smoke_test.sh http://localhost:65534
       - name: Nettoyer les conteneurs
         if: always()
         run: docker compose down
