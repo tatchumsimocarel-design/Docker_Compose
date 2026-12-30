@@ -18,7 +18,7 @@ def calculate_availability(up, down):
     if total == 0:
         return 0.0
 
-    return (up / total) * 90
+    return (up / total) * 100
 
 
 def read_monitoring_data(log_file):
