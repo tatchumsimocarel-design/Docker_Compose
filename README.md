@@ -358,3 +358,72 @@ réseau indépendamment du tableau de bord Nginx.
 - Versionnement sémantique
 - Analyse des journaux et résolution des incidents
 - Supervision réseau automatisée
+## 22. Tests automatisés avec Pytest
+
+Afin de garantir la fiabilité du système de supervision réseau,
+une stratégie de tests automatisés a été mise en place.
+
+### Types de tests réalisés
+
+- Tests unitaires du calcul de disponibilité.
+- Tests de lecture et de validation des fichiers CSV.
+- Tests de génération des rapports de supervision.
+- Tests d'intégration de la chaîne de traitement Python.
+- Tests de détection des régressions logicielles.
+
+## 23. Couverture du code
+
+La couverture du module Python est mesurée avec Pytest-cov.
+
+Résultats mesurés :
+
+| Indicateur | Résultat |
+|---|---|
+| Tests validés lors de la mesure initiale | 19 |
+| Couverture du module analyze.py | 97,62 % |
+| Seuil minimal exigé | 90 % |
+| Rapport de couverture HTML | Disponible localement |
+
+### Exécution des tests
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements-dev.txt
+    python -m pytest -v
+
+### Mesure de la couverture
+
+    python -m pytest --cov=scripts.analyze --cov-report=term-missing --cov-fail-under=90
+
+### Génération du rapport HTML
+
+    python -m pytest --cov=scripts.analyze --cov-report=html
+
+## 24. Quality Gate
+
+Les tests automatisés sont intégrés au pipeline GitHub Actions.
+
+La construction des images Docker est conditionnée par :
+
+- La réussite des tests Python.
+- Une couverture minimale de 90 %.
+
+Une régression volontaire du calcul de disponibilité a été
+introduite sur une branche de test afin d'observer l'échec
+du pipeline, puis corrigée pour rétablir son fonctionnement.
+
+## 25. Protection du code source
+
+La branche principale main est protégée par des règles
+de validation des Pull Requests et des contrôles CI/CD.
+
+## 26. Compétences développées
+
+- Tests unitaires et tests d'intégration.
+- Pytest et Pytest-cov.
+- Analyse de la couverture du code.
+- Détection des régressions logicielles.
+- Quality Gate dans un pipeline CI/CD.
+- Gestion des branches Git et des Pull Requests.
+- Protection de la branche principale.
+- Assurance qualité logicielle.
